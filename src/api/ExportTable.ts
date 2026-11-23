@@ -10,7 +10,6 @@
 */
 
 import { ImperativeExpect, ImperativeError } from "@zowe/imperative";
-import * as ibmdb from "ibm_db";
 import { IDB2Session } from "../rest/session/doc/IDB2Session";
 import { ConnectionString } from "./ConnectionString";
 import { DB2Error } from "./DB2Error";
@@ -18,6 +17,7 @@ import { IDB2Column } from "./doc/IDB2Column";
 import { noDatabaseName, noTableName } from "./doc/Messages";
 import { SessionValidator } from "./SessionValidator";
 import { DB2Constants } from "./DB2Constants";
+import { JdbcExecutor } from "./jdbc/JdbcExecutor";
 
 /**
  * Class to handle exporting of DB2 tables
@@ -27,10 +27,18 @@ import { DB2Constants } from "./DB2Constants";
 export abstract class ExportTable {
 
     /**
+     * The DB2 session
+     * @type {IDB2Session}
+     * @memberof ExportTable
+     * @protected
+     */
+    protected readonly mSession: IDB2Session;
+
+    /**
      * The database name
      * @type {string}
      * @memberof ExportTable
-     * @private
+     * @protected
      */
     protected readonly mDatabase: string;
 
@@ -38,7 +46,7 @@ export abstract class ExportTable {
      * The table name
      * @type {string}
      * @memberof ExportTable
-     * @private
+     * @protected
      */
     protected readonly mTable: string;
 
@@ -46,17 +54,17 @@ export abstract class ExportTable {
      * The table metadata
      * @type {IDB2Column[]|null}
      * @memberof ExportTable
-     * @private
+     * @protected
      */
     protected mMetadata: IDB2Column[] | null;
 
     /**
      * Connection to a DB2 region
-     * @type {ibmdb.Database}
+     * @type {any}
      * @memberof ExportTable
      * @private
      */
-    private mConnection: ibmdb.Database;
+    private mConnection: any;
 
     /**
      * The connection string to use with the ODBC driver
@@ -76,6 +84,7 @@ export abstract class ExportTable {
         SessionValidator.validate(session);
         ImperativeExpect.toBeDefinedAndNonBlank(databaseName, noDatabaseName.message);
         ImperativeExpect.toBeDefinedAndNonBlank(tableName, noTableName.message);
+        this.mSession = session;
         this.mDatabase = databaseName;
         this.mTable = tableName;
         this.mConnectionString = ConnectionString.buildFromSession(session);
@@ -83,10 +92,19 @@ export abstract class ExportTable {
     }
 
     public async init() {
+        if (this.mSession.driverType?.toLowerCase() === "jdbc") {
+            this.mMetadata = await this.getTableMeta();
+            if (Array.isArray(this.mMetadata) && this.mMetadata.length === 0) {
+                throw new ImperativeError({msg: `Error getting metadata for the table ${this.mDatabase}.${this.mTable}`});
+            }
+            return;
+        }
+
         const options = {
             fetchMode: DB2Constants.FETCH_MODE_OBJECT,
         };
         try {
+            const ibmdb = require("ibm_db");
             this.mConnection = ibmdb.openSync(this.mConnectionString, options);
         }
         catch (err) {
@@ -104,9 +122,16 @@ export abstract class ExportTable {
      * @memberof ExportTable
      */
     public getTableMeta(): Promise<IDB2Column[]> {
+        if (this.mSession.driverType?.toLowerCase() === "jdbc") {
+            if (this.mMetadata == null) {
+                this.mMetadata = JdbcExecutor.getTableMeta(this.mSession, this.mDatabase, this.mTable);
+            }
+            return Promise.resolve(this.mMetadata);
+        }
+
         return new Promise((resolve, reject) => {
             if (this.mMetadata == null) {
-                this.mConnection.columns(null, this.mDatabase, this.mTable, null, (err, res) => {
+                this.mConnection.columns(null, this.mDatabase, this.mTable, null, (err: any, res: any) => {
                     if (err !== null) {
                         reject(err);
                     }
@@ -138,6 +163,14 @@ export abstract class ExportTable {
      * @returns {IterableIterator<any>}
      */
     public *rows(): IterableIterator<any> {
+        if (this.mSession.driverType?.toLowerCase() === "jdbc") {
+            const rows = JdbcExecutor.getTableRows(this.mSession, this.mDatabase, this.mTable, this.getColumnNames());
+            for (const row of rows) {
+                yield row;
+            }
+            return;
+        }
+
         const columns = this.getColumnNames().join(", ");
         const query = `SELECT ${columns} FROM ${this.mDatabase}.${this.mTable}`;
         const result = this.mConnection.queryResultSync(query);

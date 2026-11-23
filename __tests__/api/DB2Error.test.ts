@@ -27,5 +27,26 @@ describe("DB2Error", () => {
             expect(error).toBeInstanceOf(ImperativeError);
             expect(error.toString()).toMatchSnapshot();
         });
+
+        it("should format JDBC driver errors with DB2 JDBC Driver Error prefix", () => {
+            let error: any;
+            const jdbcError = {
+                error: true,
+                driverType: "jdbc",
+                message: "[jcc] Table SCHEMA.TABLE undefined",
+                sqlcode: -204,
+                state: "42704",
+            };
+            try {
+                DB2Error.process(jdbcError);
+            } catch (e) {
+                error = e;
+            }
+            expect(error).toBeDefined();
+            expect(error).toBeInstanceOf(ImperativeError);
+            expect(error.message).toContain("DB2 JDBC Driver Error");
+            expect(error.additionalDetails).toContain("-204");
+            expect(error.additionalDetails).toContain("42704");
+        });
     });
 });

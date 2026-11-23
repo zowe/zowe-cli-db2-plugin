@@ -136,4 +136,32 @@ describe("ExportTable", () => {
             expect(inserts).toMatchSnapshot();
         });
     });
+
+    describe("JDBC pathway", () => {
+        it("should export a table using JDBC when driverType is jdbc", async () => {
+            const { JdbcExecutor } = require("../../src/api/jdbc/JdbcExecutor");
+            const metaSpy = jest.spyOn(JdbcExecutor, "getTableMeta").mockReturnValue(C.COLUMNS);
+            const rowsSpy = jest.spyOn(JdbcExecutor, "getTableRows").mockReturnValue(C.ROWS);
+
+            const jdbcSession = {
+                ...C.SESSION,
+                driverType: "jdbc",
+            };
+
+            const exporter = new ExportTableSQL(jdbcSession, C.DATABASE_NAME, C.TABLE_NAME);
+            await exporter.init();
+
+            const result: string[] = [];
+            let statement;
+            const statements = exporter.export();
+            while (!(statement = statements.next()).done) {
+                result.push(statement.value);
+            }
+
+            expect(metaSpy).toHaveBeenCalledWith(jdbcSession, C.DATABASE_NAME, C.TABLE_NAME);
+            expect(result.length).toBe(C.ROWS.length);
+            metaSpy.mockRestore();
+            rowsSpy.mockRestore();
+        });
+    });
 });

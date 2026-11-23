@@ -17,7 +17,8 @@
   ],
   "scripts": {
     "prebuild": "npm run clean && npm run lint && echo Using TypeScript && tsc --version",
-    "build": "node scripts/updateLicense.js && tsc --pretty && npm run checkTestsCompile && npm run circularDependencyCheck",
+    "build": "node scripts/updateLicense.js && tsc --pretty && npm run build:java && npm run checkTestsCompile && npm run circularDependencyCheck",
+    "build:java": "javac --release 8 -d lib/java src/java/com/zowe/db2/Db2JdbcRunner.java || javac -d lib/java src/java/com/zowe/db2/Db2JdbcRunner.java || echo \"javac not found or skipped\"",
     "checkTestsCompile": "echo \"Checking that test source compiles...\" && tsc --project __tests__/test-tsconfig.json --noEmit",
     "circularDependencyCheck": "madge -c lib",
     "clean": "rimraf lib",

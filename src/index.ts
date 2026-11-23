@@ -25,3 +25,4 @@ export * from "./api/ExportTable";
 export * from "./api/ExportTableSQL";
 export * from "./api/CallSP";
 export * from "./api/DB2Error";
+export * from "./api/jdbc/JdbcExecutor";
