@@ -25,7 +25,8 @@ jobs:
         node-version: [22.x, 24.x, 26.x]
         os:
           - windows-latest
-          - ubuntu-latest
+          # Switch back to ubuntu-latest after https://github.com/ibmdb/node-ibm_db/issues/1083 is fixed
+          - ubuntu-24.04
           - ${{ github.event.inputs.macos-type || 'macos-15'}}
     env:
       OS: ${{ matrix.os }}
