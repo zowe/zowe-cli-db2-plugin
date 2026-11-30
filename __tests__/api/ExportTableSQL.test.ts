@@ -52,13 +52,17 @@ describe("ExportTable", () => {
             expect(exportSQL.escape("S", C.ROWS[0].S)).toBe(`'${C.ROWS[0].S}'`);
         });
 
-        it("should return value as is for other types", () => {
-            expect(exportSQL.escape("I", C.ROWS[0].I)).toBe(C.ROWS[0].I);
-        });
-
         it("should escape quotes for string value", () => {
             const valWithQuotes = C.ROWS[0].V + "'TEST";
             expect(exportSQL.escape("V", valWithQuotes)).toBe(`'${C.ROWS[0].V}''TEST'`);
+        });
+
+        it.each<string>([
+            "SI", "IA", "I", "BI", "DEC", "N", "DF", "R", "DUB"
+        ])("should not escape numeric column %s", (columnName: string) => {
+            for (const row of C.ROWS) {
+                expect(exportSQL.escape(columnName, row[columnName])).toBe(row[columnName]);
+            }
         });
     });
 
