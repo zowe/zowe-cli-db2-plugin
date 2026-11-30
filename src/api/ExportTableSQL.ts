@@ -9,7 +9,7 @@
 *                                                                                 *
 */
 
-import { ImperativeError } from "@zowe/imperative";
+import { ImperativeError, ImperativeExpect } from "@zowe/imperative";
 import { IDB2Session } from "../rest/session/doc/IDB2Session";
 import { ExportTable } from "./ExportTable";
 
@@ -75,6 +75,8 @@ export class ExportTableSQL extends ExportTable {
         if (value === null) {
             return "NULL";
         }
+        ImperativeExpect.toBeEqual(Buffer.isBuffer(value), false, "Buffers are not supported by this method.");
+
         switch (columnMeta.TYPE_NAME) {
             case "SMALLINT":
             case "INT":
@@ -90,7 +92,7 @@ export class ExportTableSQL extends ExportTable {
                 if (typeof (value) === "number" || typeof (value) === "boolean") {
                     return value;
                 }
-                return `'${value.toString().replaceAll("'", "''")}'`;
+                return `'${value.replaceAll("'", "''")}'`;
         }
     }
 }

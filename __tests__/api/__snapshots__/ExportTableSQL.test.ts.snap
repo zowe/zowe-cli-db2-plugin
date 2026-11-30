@@ -1,21 +1,21 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`ExportTable buildInsertStatement should create an INSERT SQL statement 1`] = `
-"INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB)
-VALUES('C1', 'VAR1', '2017-12-31', '23:59:59', '2017-12-31 23:59:59.1234567890', 8, 3782, 365, 9223372036854775801, 123.23, 289, 234.234, 2, 23.23)
+"INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB, CL)
+VALUES('C1', 'VAR1', '2017-12-31', '23:59:59', '2017-12-31 23:59:59.1234567890', 8, 3782, 365, 9223372036854775801, 123.23, 289, 234.234, 2, 23.23, 'WOWWWWW A LONG CHARACTER OBJECT. IT''S GREAT!')
 "
 `;
 
 exports[`ExportTable export should return the table's rows as an SQL INSERT statements 1`] = `
 Array [
-  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB)
-VALUES('C1', 'VAR1', '2017-12-31', '23:59:59', '2017-12-31 23:59:59.1234567890', 8, 3782, 365, 9223372036854775801, 123.23, 289, 234.234, 2, 23.23)
+  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB, CL)
+VALUES('C1', 'VAR1', '2017-12-31', '23:59:59', '2017-12-31 23:59:59.1234567890', 8, 3782, 365, 9223372036854775801, 123.23, 289, 234.234, 2, 23.23, 'WOWWWWW A LONG CHARACTER OBJECT. IT''S GREAT!')
 ",
-  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB)
-VALUES('C2', 'VAR2', '2018-01-01', '00:00:00', '2018-01-01 00:00:00.0000000001', 3, 9209, 1, 9223372036854775804, 2.1, 232, 293.2, 2, 23232)
+  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB, CL)
+VALUES('C2', 'VAR2', '2018-01-01', '00:00:00', '2018-01-01 00:00:00.0000000001', 3, 9209, 1, 9223372036854775804, 2.1, 232, 293.2, 2, 23232, 'Clobbering time')
 ",
-  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB)
-VALUES('C3', NULL, '2018-06-01', '12:00:00', '2018-06-01 12:00:00.0000000000', 1, 8928, 152, 9223372036854775807, 892.23, 2344, 940, 39, 839.32)
+  "INSERT INTO db2test.testtable(C, V, D, T, S, SI, IA, I, BI, DEC, N, DF, R, DUB, CL)
+VALUES('C3', NULL, '2018-06-01', '12:00:00', '2018-06-01 12:00:00.0000000000', 1, 8928, 152, 9223372036854775807, 892.23, 2344, 940, 39, 839.32, 'Current line of business')
 ",
 ]
 `;
@@ -36,5 +36,6 @@ Array [
   "DF",
   "R",
   "DUB",
+  "CL",
 ]
 `;

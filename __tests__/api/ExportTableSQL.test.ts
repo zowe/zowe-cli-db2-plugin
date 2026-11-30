@@ -52,9 +52,24 @@ describe("ExportTable", () => {
             expect(exportSQL.escape("S", C.ROWS[0].S)).toBe(`'${C.ROWS[0].S}'`);
         });
 
+        it("should add quotes for CLOB column type", () => {
+            expect(exportSQL.escape("CL", C.ROWS[0].CL)).toBe(`'${C.ROWS[0].CL.replaceAll("'", "''")}'`);
+        });
+
         it("should escape quotes for string value", () => {
             const valWithQuotes = C.ROWS[0].V + "'TEST";
             expect(exportSQL.escape("V", valWithQuotes)).toBe(`'${C.ROWS[0].V}''TEST'`);
+        });
+
+        it("should throw an error if a Buffer is provided", () => {
+            let err;
+            try {
+                expect(exportSQL.escape("V", Buffer.from("Buffering"))).toBe(`'${C.ROWS[0].V}''TEST'`);
+            } catch (e) {
+                err = e;
+            }
+            expect(err).toBeDefined();
+            expect(err.message).toBe("Expect Error: Buffers are not supported by this method.");
         });
 
         it.each<string>([
@@ -145,7 +160,7 @@ describe("ExportTable", () => {
             const expectedMsg = "A bad error happened";
             jest.spyOn(exportSQL, "rows").mockImplementation(() => { throw new Error(expectedMsg); });
             try {
-                const iter =exportSQL.export();
+                const iter = exportSQL.export();
                 iter.next();
             }
             catch (e) {
