@@ -4,7 +4,7 @@ All notable changes to the IBM® Db2® Plug-in for Zowe CLI will be documented i
 
 ## Recent Changes
 
-- BugFix: Improved column value escaping in the `ExportTableSQL` class. [TODO](TODO)
+- BugFix: Improved column value escaping in the `ExportTableSQL` class. [#268](https://github.com/zowe/zowe-cli-db2-plugin/pull/268)
 
 ## `6.1.19`
 
