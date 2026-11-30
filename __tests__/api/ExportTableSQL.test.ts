@@ -139,5 +139,21 @@ describe("ExportTable", () => {
             expect(inserts.length).toBe(C.ROWS.length);
             expect(inserts).toMatchSnapshot();
         });
+
+        it("should raise an imperative error if an error is thrown", () => {
+            let err;
+            const expectedMsg = "A bad error happened";
+            jest.spyOn(exportSQL, "rows").mockImplementation(() => { throw new Error(expectedMsg); });
+            try {
+                const iter =exportSQL.export();
+                iter.next();
+            }
+            catch (e) {
+                err = e;
+            }
+
+            expect(err).not.toBeUndefined();
+            expect(err.message).toBe("Error: " + expectedMsg);
+        });
     });
 });
