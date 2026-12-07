@@ -36,7 +36,7 @@
     "configurationModule": "lib/imperative.js"
   },
   "dependencies": {
-    "ibm_db": "4.1.0"
+    "ibm_db": "4.1.1"
   },
   "bundleDependencies": [
     "ibm_db"
