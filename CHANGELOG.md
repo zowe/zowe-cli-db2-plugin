@@ -4,7 +4,7 @@ All notable changes to the IBM® Db2® Plug-in for Zowe CLI will be documented i
 
 ## Recent Changes
 
-- BugFix: Updated the bundled Db2 driver dependency.
+- BugFix: Updated the bundled Db2 driver dependency. [#273](https://github.com/zowe/zowe-cli-db2-plugin/pull/273)
 
 ## `6.1.20`
 
