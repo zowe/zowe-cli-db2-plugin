@@ -59,4 +59,18 @@ export interface IDB2Session {
      * @memberof IDB2Session
      */
     sslFile?: string;
+
+    /**
+     * The driver type to use ('odbc' or 'jdbc')
+     * @type {string}
+     * @memberof IDB2Session
+     */
+    driverType?: "odbc" | "jdbc" | string;
+
+    /**
+     * Path to JDBC driver JAR file(s) or directory containing db2jcc4.jar
+     * @type {string}
+     * @memberof IDB2Session
+     */
+    driverPath?: string;
 }

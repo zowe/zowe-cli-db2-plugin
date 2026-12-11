@@ -9,7 +9,6 @@
 *                                                                                 *
 */
 
-import * as ibmdb from "ibm_db";
 import { IDB2Session } from "../rest/session/doc/IDB2Session";
 import { DB2_PARM_INOUT, DB2_PARM_INPUT, DB2_PARM_OUTPUT, IDB2Parameter } from "./doc/IDB2Parameter";
 import { IDB2Response } from "./doc/IDB2Response";
@@ -17,6 +16,7 @@ import { SessionValidator } from "./SessionValidator";
 import { ConnectionString } from "./ConnectionString";
 import { DB2Error } from "./DB2Error";
 import { DB2Constants } from "./DB2Constants";
+import { JdbcExecutor } from "./jdbc/JdbcExecutor";
 
 /**
  * Class to handle the invocation of the stored procedures
@@ -36,6 +36,11 @@ export class CallSP {
      */
     public static callCommon(session: IDB2Session, routineName: string, parameters?: IDB2Parameter[]): IDB2Response {
         SessionValidator.validate(session);
+
+        if (session.driverType?.toLowerCase() === "jdbc") {
+            return JdbcExecutor.callSP(session, routineName, parameters);
+        }
+
         const connectionString = ConnectionString.buildFromSession(session);
         const options = {
             fetchMode: DB2Constants.FETCH_MODE_ARRAY,
@@ -48,7 +53,7 @@ export class CallSP {
         const query: string = `CALL ${routineName}`;
         let result: any;
         let outVarCount: number = 0;
-        const newParameters: ibmdb.SQLParam[] = [];
+        const newParameters: any[] = [];
         // Count parameters with type OUTPUT or INOUT as they will be returned in the result set.
         if (parameters != null) {
             for (const parameter of parameters) {
@@ -56,11 +61,12 @@ export class CallSP {
                     outVarCount++;
                 }
                 if (parameter.ParamType == undefined) { parameter.ParamType = DB2_PARM_INPUT; }
-                newParameters.push(parameter as ibmdb.SQLParam);
+                newParameters.push(parameter);
             }
         }
 
         try {
+            const ibmdb = require("ibm_db");
             const db2 = ibmdb.openSync(connectionString, options);
             // Prepare and execute the statement
             const preparedStatement = db2.prepareSync(query);

@@ -9,7 +9,19 @@
 *                                                                                 *
 */
 
-import { FETCH_ARRAY, FETCH_OBJECT } from "ibm_db";
+let fetchArray: any = 3;
+let fetchObject: any = 4;
+try {
+    const ibmdb = require("ibm_db");
+    if (ibmdb.FETCH_ARRAY !== undefined) {
+        fetchArray = ibmdb.FETCH_ARRAY;
+    }
+    if (ibmdb.FETCH_OBJECT !== undefined) {
+        fetchObject = ibmdb.FETCH_OBJECT;
+    }
+} catch {
+    // ibm_db is optional when using JDBC driver
+}
 
 /**
  * Class to contain DB2 related constants
@@ -17,6 +29,6 @@ import { FETCH_ARRAY, FETCH_OBJECT } from "ibm_db";
  * @class DB2Constants
  */
 export class DB2Constants {
-    public static readonly FETCH_MODE_ARRAY = FETCH_ARRAY;
-    public static readonly FETCH_MODE_OBJECT = FETCH_OBJECT;
+    public static readonly FETCH_MODE_ARRAY = fetchArray;
+    public static readonly FETCH_MODE_OBJECT = fetchObject;
 }

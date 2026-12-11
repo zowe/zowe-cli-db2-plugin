@@ -9,13 +9,13 @@
 *                                                                                 *
 */
 
-import * as ibmdb from "ibm_db";
 import { IDB2Session } from "../rest/session/doc/IDB2Session";
 import { ConnectionString } from "./ConnectionString";
 import { DB2Error } from "./DB2Error";
 import { DB2_PARM_INPUT, IDB2Parameter } from "./doc/IDB2Parameter";
 import { SessionValidator } from "./SessionValidator";
 import { DB2Constants } from "./DB2Constants";
+import { JdbcExecutor } from "./jdbc/JdbcExecutor";
 
 /**
  * Class to handle execution of SQL statements
@@ -25,17 +25,24 @@ import { DB2Constants } from "./DB2Constants";
 export class ExecuteSQL {
 
     /**
-     * Connection to a DB2 region
-     * @type {ibmdb.Database}
-     * @memberof ExportTable
+     * DB2 session parameters
+     * @type {IDB2Session}
      * @private
      */
-    private mConnection: ibmdb.Database;
+    private readonly mSession: IDB2Session;
+
+    /**
+     * Connection to a DB2 region
+     * @type {any}
+     * @memberof ExecuteSQL
+     * @private
+     */
+    private mConnection: any;
 
     /**
      * The connection string to use with ODBC driver
      * @type {string}
-     * @memberof ExportTable
+     * @memberof ExecuteSQL
      * @private
      */
     private readonly mConnectionString: string;
@@ -46,6 +53,7 @@ export class ExecuteSQL {
      */
     constructor(session: IDB2Session) {
         SessionValidator.validate(session);
+        this.mSession = session;
         this.mConnectionString = ConnectionString.buildFromSession(session);
     }
 
@@ -58,17 +66,26 @@ export class ExecuteSQL {
      * @memberof ExecuteSQL
      */
     public *execute(sql: string, parameters?: IDB2Parameter[]): IterableIterator<any> {
+        if (this.mSession.driverType?.toLowerCase() === "jdbc") {
+            const results = JdbcExecutor.executeSQL(this.mSession, sql, parameters);
+            for (const result of results) {
+                yield result;
+            }
+            return;
+        }
+
         const options = {
             fetchMode: DB2Constants.FETCH_MODE_OBJECT,
         };
         let result;
-        const newParameters: ibmdb.SQLParam[] = [];
+        const newParameters: any[] = [];
         try {
+            const ibmdb = require("ibm_db");
             this.mConnection = ibmdb.openSync(this.mConnectionString, options);
             if (parameters != null) {
                 for (const parameter of parameters) {
                     if (parameter.ParamType == undefined) { parameter.ParamType = DB2_PARM_INPUT; }
-                    newParameters.push(parameter as ibmdb.SQLParam);
+                    newParameters.push(parameter);
                 }
             }
             result = this.mConnection.queryResultSync(sql, newParameters);

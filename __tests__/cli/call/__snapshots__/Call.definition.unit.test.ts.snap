@@ -69,6 +69,25 @@ Object {
           "name": "sslFile",
           "type": "string",
         },
+        Object {
+          "aliases": Array [
+            "dt",
+          ],
+          "defaultValue": "odbc",
+          "description": "The driver type to use ('odbc' or 'jdbc')",
+          "group": "DB2 Connection Options",
+          "name": "driver-type",
+          "type": "string",
+        },
+        Object {
+          "aliases": Array [
+            "dp",
+          ],
+          "description": "Path to JDBC driver JAR file(s) or directory containing db2jcc4.jar",
+          "group": "DB2 Connection Options",
+          "name": "driver-path",
+          "type": "string",
+        },
       ],
     },
   ],
