@@ -9,7 +9,7 @@
 *                                                                                 *
 */
 
-import { ImperativeError } from "@zowe/imperative";
+import { ImperativeError, ImperativeExpect } from "@zowe/imperative";
 import { IDB2Session } from "../rest/session/doc/IDB2Session";
 import { ExportTable } from "./ExportTable";
 
@@ -43,7 +43,7 @@ export class ExportTableSQL extends ExportTable {
             }
         }
         catch (err) {
-            throw new ImperativeError({msg: err.toString()});
+            throw new ImperativeError({ msg: err.toString() });
         }
     }
 
@@ -75,15 +75,24 @@ export class ExportTableSQL extends ExportTable {
         if (value === null) {
             return "NULL";
         }
+        ImperativeExpect.toBeEqual(Buffer.isBuffer(value), false, "Buffers are not supported by this method.");
+
         switch (columnMeta.TYPE_NAME) {
-            case "CHAR":
-            case "DATE":
-            case "TIME":
-            case "TIMESTAMP":
-            case "VARCHAR":
-                return `'${value.replaceAll("'", "''")}'`;
-            default:
+            case "SMALLINT":
+            case "INT":
+            case "INTEGER":
+            case "BIGINT":
+            case "DECIMAL":
+            case "NUMERIC":
+            case "DECFLOAT":
+            case "REAL":
+            case "DOUBLE":
                 return value;
+            default:
+                if (typeof (value) === "number" || typeof (value) === "boolean") {
+                    return value;
+                }
+                return `'${value.replaceAll("'", "''")}'`;
         }
     }
 }
