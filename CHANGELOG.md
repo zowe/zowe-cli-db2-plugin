@@ -2,6 +2,10 @@
 
 All notable changes to the IBM® Db2® Plug-in for Zowe CLI will be documented in this file.
 
+## Recent Changes
+
+- BugFix: Fixed `ibm_db` native module bundled in tarball, which prevented the correct binary for your platform being extracted at install time. [#277](https://github.com/zowe/zowe-cli-db2-plugin/pull/277)
+
 ## `5.0.26`
 
 - BugFix: Updated the `ibm_db` package to support Node 26. [#266](https://github.com/zowe/zowe-cli-db2-plugin/pull/266)
