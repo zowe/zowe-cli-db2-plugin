@@ -88,6 +88,29 @@ export class DB2Session {
     };
 
     /**
+     * Option used in profile creation and commands for driver type for DB2 ('odbc' or 'jdbc')
+     */
+    public static DB2_OPTION_DRIVER_TYPE: ICommandOptionDefinition = {
+        name: "driver-type",
+        aliases: ["dt"],
+        description: "The driver type to use ('odbc' or 'jdbc')",
+        type: "string",
+        defaultValue: "odbc",
+        group: DB2Session.DB2_CONNECTION_OPTION_GROUP
+    };
+
+    /**
+     * Option used in profile creation and commands for JDBC driver path
+     */
+    public static DB2_OPTION_DRIVER_PATH: ICommandOptionDefinition = {
+        name: "driver-path",
+        aliases: ["dp"],
+        description: "Path to JDBC driver JAR file(s) or directory containing db2jcc4.jar",
+        type: "string",
+        group: DB2Session.DB2_CONNECTION_OPTION_GROUP
+    };
+
+    /**
      * Options related to connecting to DB2
      * These options can be filled in if the user creates a profile
      */
@@ -97,7 +120,9 @@ export class DB2Session {
         DB2Session.DB2_OPTION_USER,
         DB2Session.DB2_OPTION_PASS,
         DB2Session.DB2_OPTION_DATABASE,
-        DB2Session.DB2_OPTION_SSL_FILE
+        DB2Session.DB2_OPTION_SSL_FILE,
+        DB2Session.DB2_OPTION_DRIVER_TYPE,
+        DB2Session.DB2_OPTION_DRIVER_PATH
     ];
 
     /**
@@ -115,6 +140,8 @@ export class DB2Session {
             password: args.password,
             database: args.database,
             sslFile: args.sslFile,
+            driverType: args.driverType || args["driver-type"] || "odbc",
+            driverPath: args.driverPath || args["driver-path"],
         };
         return new Session(DB2session);
     }
@@ -135,6 +162,8 @@ export class DB2Session {
             password: args.password,
             database: args.database,
             sslFile: args.sslFile,
+            driverType: args.driverType || args["driver-type"] || "odbc",
+            driverPath: args.driverPath || args["driver-path"],
         };
 
         const sessCfgWithCreds = await ConnectionPropsForSessCfg.addPropsOrPrompt<IDB2Session>(sessCfg, args, {doPrompting, parms: handlerParams});

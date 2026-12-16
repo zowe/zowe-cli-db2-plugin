@@ -80,4 +80,35 @@ export class ConnectionString {
         return connectionString;
     }
 
+    /**
+     * Build the JDBC connection string from a Session object
+     * @param {IDB2Session} session Connection string values
+     * @returns {string}
+     * @memberof ConnectionString
+     */
+    public static buildJdbcFromSession(session: IDB2Session): string {
+        return ConnectionString.buildJdbc(session.hostname, session.port, session.database, session.sslFile);
+    }
+
+    /**
+     * Build the JDBC connection string for Db2
+     * @param {string} hostname The name or IP address of the server to connect to
+     * @param {number} port The port number where the server is listening
+     * @param {string} database The database name to use
+     * @param {string} sslFile The path to a SSL Certificate file or CA signed certificate
+     * @returns {string}
+     */
+    public static buildJdbc(hostname?: string, port?: number, database?: string, sslFile?: string): string {
+        let url = `jdbc:db2://${hostname || ""}:${port || ""}/${database || ""}`;
+        const props: string[] = [];
+        if (sslFile != null && sslFile.trim().length > 0) {
+            props.push("sslConnection=true");
+            props.push(`sslCertLocation=${sslFile}`);
+        }
+        if (props.length > 0) {
+            url += ":" + props.join(";") + ";";
+        }
+        return url;
+    }
+
 }
