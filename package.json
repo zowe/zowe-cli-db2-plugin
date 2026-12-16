@@ -22,6 +22,8 @@
     "circularDependencyCheck": "madge -c lib",
     "clean": "rimraf lib",
     "watch": "tsc --pretty --watch",
+    "prepack": "node scripts/packDriver.js",
+    "postpack": "node scripts/packDriver.js",
     "prepublishOnly": "npm run build",
     "lint": "eslint \"src/**/*.ts\" \"**/__tests__/**/*.ts\"",
     "lint:src": "eslint \"src/**/*.ts\" --ignore-pattern \"**/__tests__/**/*.ts\"",
