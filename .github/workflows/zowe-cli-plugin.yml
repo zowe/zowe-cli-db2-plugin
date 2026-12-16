@@ -34,13 +34,13 @@ jobs:
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: ${{ matrix.node-version }}
-        
+
     - name: Install Node Package Dependencies
       run: npm ci --quiet
 
     - name: Update Dependencies
       id: npm-update
-      uses: zowe-actions/octorelease/script@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
+      uses: zowe-actions/octorelease/script@33fa20b8a4b021486a5dcfd7d95b6bdac790ef8e # v1.6.0
       with:
         script: npmUpdate
 
@@ -102,7 +102,7 @@ jobs:
       run: npm ci
 
     - name: Update Dependencies
-      uses: zowe-actions/octorelease/script@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
+      uses: zowe-actions/octorelease/script@33fa20b8a4b021486a5dcfd7d95b6bdac790ef8e # v1.6.0
       env:
         GIT_COMMITTER_NAME: ${{ secrets.ZOWE_ROBOT_USER }}
         GIT_COMMITTER_EMAIL: ${{ secrets.ZOWE_ROBOT_EMAIL }}
@@ -113,7 +113,7 @@ jobs:
     - name: Build Source
       run: npm run build
 
-    - uses: zowe-actions/octorelease@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
+    - uses: zowe-actions/octorelease@33fa20b8a4b021486a5dcfd7d95b6bdac790ef8e # v1.6.0
       env:
         GIT_COMMITTER_NAME: ${{ secrets.ZOWE_ROBOT_USER }}
         GIT_COMMITTER_EMAIL: ${{ secrets.ZOWE_ROBOT_EMAIL }}
