@@ -25,6 +25,29 @@ Object {
             },
             "type": "string",
           },
+          "driverPath": Object {
+            "optionDefinition": Object {
+              "aliases": Array [
+                "dp",
+              ],
+              "description": "Path to JDBC driver JAR file(s) or directory containing db2jcc4.jar",
+              "name": "driver-path",
+              "type": "string",
+            },
+            "type": "string",
+          },
+          "driverType": Object {
+            "optionDefinition": Object {
+              "aliases": Array [
+                "dt",
+              ],
+              "defaultValue": "odbc",
+              "description": "The driver type to use ('odbc' or 'jdbc')",
+              "name": "driver-type",
+              "type": "string",
+            },
+            "type": "string",
+          },
           "host": Object {
             "optionDefinition": Object {
               "aliases": Array [
