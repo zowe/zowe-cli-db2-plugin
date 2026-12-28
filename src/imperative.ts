@@ -84,6 +84,25 @@ const config: IImperativeConfig = {
                             type: "string",
                         },
                     },
+                    driverType: {
+                        type: "string",
+                        optionDefinition: {
+                            name: "driver-type",
+                            aliases: ["dt"],
+                            description: "The driver type to use ('odbc' or 'jdbc')",
+                            type: "string",
+                            defaultValue: "odbc",
+                        },
+                    },
+                    driverPath: {
+                        type: "string",
+                        optionDefinition: {
+                            name: "driver-path",
+                            aliases: ["dp"],
+                            description: "Path to JDBC driver JAR file(s) or directory containing db2jcc4.jar",
+                            type: "string",
+                        },
+                    },
                 },
             },
         }

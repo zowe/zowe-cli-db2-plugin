@@ -101,4 +101,26 @@ describe("CallSP", () => {
             expect(response.results[2]).toEqual(C.ROWS);
         });
     });
+
+    describe("JDBC pathway", () => {
+        it("should invoke JdbcExecutor.callSP when driverType is jdbc", () => {
+            const { JdbcExecutor } = require("../../src/api/jdbc/JdbcExecutor");
+            const expectedResponse: IDB2Response = {
+                success: true,
+                results: [C.ROWS],
+                failureResponse: undefined,
+            };
+            const jdbcSpy = jest.spyOn(JdbcExecutor, "callSP").mockReturnValue(expectedResponse);
+
+            const jdbcSession = {
+                ...C.SESSION,
+                driverType: "jdbc",
+            };
+
+            const response = CallSP.callCommon(jdbcSession, C.ROUTINE_NAME, C.PARAMS);
+            expect(jdbcSpy).toHaveBeenCalledWith(jdbcSession, C.ROUTINE_NAME, C.PARAMS);
+            expect(response).toEqual(expectedResponse);
+            jdbcSpy.mockRestore();
+        });
+    });
 });

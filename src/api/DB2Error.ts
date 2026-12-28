@@ -23,13 +23,16 @@ export class DB2Error {
      * @param {any} original The original error catched
      */
     public static process(original: any) {
+        const isJdbc = original.driverType === "jdbc" || original.driver === "jdbc";
+        const driverName = isJdbc ? "JDBC" : "ODBC";
+        const errorMsg = original.error || original.message || "";
         const details = {
-            Error: original.message.trim(),
+            Error: (original.message || errorMsg || "").trim(),
             SQLCODE: original.sqlcode,
             SQLSTATE: original.state,
         };
         const error: IImperativeError = {
-            msg: `DB2 ODBC Driver Error: ${original.error}\n`,
+            msg: `DB2 ${driverName} Driver Error: ${errorMsg}\n`,
             additionalDetails: TextUtils.prettyJson(details, undefined, false),
         };
         throw new ImperativeError(error);

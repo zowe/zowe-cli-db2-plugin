@@ -49,4 +49,19 @@ describe("createDB2Session()", () => {
         expect(session.user).toEqual(SESSION.user);
         expect(session.database).toEqual(SESSION.database);
     });
+
+    it("should include driverType and driverPath when provided in args or profile", () => {
+        args = {
+            $0: "",
+            _: [],
+            ...{ host: SESSION.hostname, ...SESSION },
+            driverType: "jdbc",
+            driverPath: "/opt/ibm/db2/db2jcc4.jar",
+        };
+        let session: any = DB2Session.createDB2Session(args);
+        session = session.ISession as IDB2Session;
+
+        expect(session.driverType).toEqual("jdbc");
+        expect(session.driverPath).toEqual("/opt/ibm/db2/db2jcc4.jar");
+    });
 });
